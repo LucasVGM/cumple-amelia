@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>¡Feliz Cumpleaños Amelia! 🎉</title>
+
+<!-- ============================================================ -->
+<!-- IMPORTANTE: Reemplazar "REEMPLAZAR-DOMINIO" por el dominio    -->
+<!-- real que asigne Vercel una vez hecho el deploy                -->
+<!-- (ej: cumple-amelia.vercel.app), en TODAS las etiquetas de     -->
+<!-- abajo que contengan una URL absoluta.                         -->
+<!-- ============================================================ -->
+
+<!-- Open Graph / Facebook / WhatsApp -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://REEMPLAZAR-DOMINIO.vercel.app/">
+<meta property="og:title" content="¡Feliz Cumpleaños Amelia! 🎉">
+<meta property="og:description" content="Hoy es un día muy especial, ¡a celebrar por todo lo alto! 🎂🎈">
+<meta property="og:image" content="https://REEMPLAZAR-DOMINIO.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:locale" content="es_AR">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="¡Feliz Cumpleaños Amelia! 🎉">
+<meta name="twitter:description" content="Hoy es un día muy especial, ¡a celebrar por todo lo alto! 🎂🎈">
+<meta name="twitter:image" content="https://REEMPLAZAR-DOMINIO.vercel.app/og-image.png">
+
+<meta name="description" content="¡Feliz Cumpleaños Amelia! Una página para celebrar su día especial.">
+<meta name="theme-color" content="#ff5da2">
+
+<style>
+  :root {
+    --pink: #ff5da2;
+    --purple: #8e5cff;
+    --yellow: #ffd23f;
+    --teal: #2ec4b6;
+    --orange: #ff9f1c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(160deg, #4a1c8c 0%, #8e2de2 45%, #ff5da2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 24px;
+  }
+
+  /* ---------- Confetti (CSS + JS, sin dependencias) ---------- */
+  #confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .confetti {
+    position: absolute;
+    top: -10%;
+    width: 10px;
+    height: 16px;
+    opacity: 0.9;
+    animation: fall linear infinite, sway ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .confetti.circle { border-radius: 50%; }
+  .confetti.rect { border-radius: 2px; }
+
+  @keyframes fall {
+    0%   { transform: translateY(-10vh) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  @keyframes sway {
+    0%, 100% { margin-left: 0; }
+    50% { margin-left: 40px; }
+  }
+
+  /* ---------- Globos flotantes decorativos ---------- */
+  .balloon {
+    position: fixed;
+    bottom: -20%;
+    font-size: 3rem;
+    animation: float linear infinite;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.25));
+  }
+
+  @keyframes float {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-130vh) translateX(30px) rotate(10deg); opacity: 0.9; }
+  }
+
+  /* ---------- Tarjeta principal ---------- */
+  .card {
+    position: relative;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 28px;
+    padding: 48px 32px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    animation: pop 0.6s cubic-bezier(0.26, 1.4, 0.44, 1) both;
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .emoji-row {
+    font-size: 2.6rem;
+    margin-bottom: 8px;
+    animation: wiggle 2.4s ease-in-out infinite;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--orange));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p.message {
+    font-size: 1.05rem;
+    color: #4a3b63;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .name {
+    font-weight: 800;
+    color: var(--pink);
+  }
+
+  .divider {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    margin: 20px 0;
+  }
+
+  .cta {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(142, 92, 255, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cta:active {
+    transform: scale(0.96);
+  }
+
+  footer {
+    margin-top: 22px;
+    font-size: 0.8rem;
+    color: #9a8fb0;
+  }
+
+  @media (max-width: 420px) {
+    .card {
+      padding: 36px 22px;
+      border-radius: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div id="confetti-container"></div>
+
+  <div class="balloon" style="left: 8%; animation-duration: 14s; animation-delay: 0s;">🎈</div>
+  <div class="balloon" style="left: 22%; animation-duration: 18s; animation-delay: 2s;">🎈</div>
+  <div class="balloon" style="left: 68%; animation-duration: 16s; animation-delay: 1s;">🎈</div>
+  <div class="balloon" style="left: 82%; animation-duration: 20s; animation-delay: 3s;">🎈</div>
+  <div class="balloon" style="left: 45%; animation-duration: 15s; animation-delay: 4s;">🎈</div>
+
+  <main class="card">
+    <div class="emoji-row">🎉🎂🎁</div>
+    <h1>¡Feliz Cumpleaños,<br>Amelia!</h1>
+    <p class="message">
+      Hoy es un día para celebrarte a lo grande. Que se cumplan todos tus
+      deseos, que la torta esté deliciosa y que este nuevo año venga
+      cargado de risas, sorpresas y momentos inolvidables. 🥳
+    </p>
+    <div class="divider">🎈 🎊 🎈</div>
+    <button class="cta" id="celebrateBtn">¡A celebrar! 🎉</button>
+    <footer>Hecho con cariño para tu día especial 💜</footer>
+  </main>
+
+  <script>
+    // ---------- Generador de confetti (vanilla JS, sin librerías) ----------
+    (function () {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#ff5da2', '#8e5cff', '#ffd23f', '#2ec4b6', '#ff9f1c', '#ffffff'];
+      const totalPieces = 80;
+
+      function createConfettiPiece() {
+        const piece = document.createElement('div');
+        const isCircle = Math.random() > 0.5;
+        piece.className = 'confetti ' + (isCircle ? 'circle' : 'rect');
+
+        const size = 6 + Math.random() * 8;
+        piece.style.width = size + 'px';
+        piece.style.height = (isCircle ? size : size * 1.6) + 'px';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        const fallDuration = 5 + Math.random() * 6;
+        const swayDuration = 2 + Math.random() * 2;
+        const delay = Math.random() * 6;
+
+        piece.style.animationDuration = fallDuration + 's, ' + swayDuration + 's';
+        piece.style.animationDelay = '-' + delay + 's, -' + (Math.random() * swayDuration) + 's';
+
+        container.appendChild(piece);
+      }
+
+      for (let i = 0; i < totalPieces; i++) {
+        createConfettiPiece();
+      }
+
+      // Extra ráfaga de confetti al tocar el botón
+      const btn = document.getElementById('celebrateBtn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          for (let i = 0; i < 40; i++) {
+            createConfettiPiece();
+          }
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
