@@ -179,7 +179,7 @@ def main():
     # --- Semi-transparent card panel behind the text for contrast ---
     card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     c_draw = ImageDraw.Draw(card_layer)
-    card_box = [150, 150, W - 150, H - 150]
+    card_box = [150, 150, W - 150, H - 115]
     c_draw.rounded_rectangle(card_box, radius=40, fill=(255, 255, 255, 235))
     card_layer = card_layer.filter(ImageFilter.GaussianBlur(0))
     img = Image.alpha_composite(img, card_layer)
@@ -211,18 +211,21 @@ def main():
     draw.text((center_x, 305), "¡Feliz Cumpleaños,", font=title_font, fill=(74, 28, 140), anchor="mm", align="center")
     draw.text((center_x, 390), "Amelia!", font=title_font, fill=(255, 93, 162), anchor="mm", align="center")
 
-    # Subtitle text + trailing emoji, centered together
-    subtitle_text = "Hoy es un día para celebrarte a lo grande "
-    text_bbox = draw.textbbox((0, 0), subtitle_text, font=subtitle_font)
+    # Subtitle, two lines (frase larga con jerga argentina) + trailing emoji on line 2
+    subtitle_line1 = "Sumaste un año más de aguante."
+    subtitle_line2 = "Que lo festejes como se debe "
+    draw.text((center_x, 442), subtitle_line1, font=subtitle_font, fill=(90, 75, 115), anchor="mm", align="center")
+
+    text_bbox = draw.textbbox((0, 0), subtitle_line2, font=subtitle_font)
     text_w = text_bbox[2] - text_bbox[0]
-    emoji_bbox = draw.textbbox((0, 0), "\U0001F973", font=emoji_font_sm, embedded_color=True)
+    emoji_bbox = draw.textbbox((0, 0), "\U0001F942", font=emoji_font_sm, embedded_color=True)
     emoji_w = emoji_bbox[2] - emoji_bbox[0]
     total_w = text_w + emoji_w
     start_x = center_x - total_w / 2
-    draw.text((start_x, 460), subtitle_text, font=subtitle_font, fill=(90, 75, 115), anchor="lm", align="center")
-    draw.text((start_x + text_w, 460), "\U0001F973", font=emoji_font_sm, embedded_color=True, anchor="lm")
+    draw.text((start_x, 482), subtitle_line2, font=subtitle_font, fill=(90, 75, 115), anchor="lm", align="center")
+    draw.text((start_x + text_w, 482), "\U0001F942", font=emoji_font_sm, embedded_color=True, anchor="lm")
 
-    draw_emoji_row(500, ["\U0001F388", "\U0001F38A", "\U0001F388"], emoji_font_sm, gap=24)
+    draw_emoji_row(550, ["\U0001F388", "\U0001F38A", "\U0001F388"], emoji_font_sm, gap=24)
 
     final_img = img.convert("RGB")
     out_path = r"C:\Users\Lucas Sarmiento\Desktop\cumple-amelia\og-image.png"
