@@ -2,230 +2,263 @@
 Genera og-image.png (1200x630) para el preview de WhatsApp/redes sociales
 de la landing de cumpleanos de Amelia.
 
+Estilo "negro y dorado" (Black and Gold Modern Happy Birthday), inspirado en
+la imagen de referencia que dejo el usuario en esta carpeta
+("Black and Gold Modern Happy Birthday Card.png"): fondo negro, textura de
+papel rasgado en los bordes, titulo "Happy" en blanco/crema, "Birthday" en
+script dorado, garabatos tipo sketch (corona, globo, flecha espiral),
+banderines blanco/negro y una franja tipo brochazo crema con el nombre en
+cursiva dorada. Adaptado a formato horizontal 1200x630, sin foto de persona.
+
+Este script es SOLO para og-image.png (el preview social). La landing viva
+(index.html) mantiene su propio diseño de confetti/colores y no se toca aca.
+
 Requiere: Pillow (ya instalado en esta maquina, version 12.2.0)
 Uso: python generate_og_image.py
 """
 
 import math
 import random
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
-
-random.seed(42)
+from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
 
 FONT_DIR = r"C:\Windows\Fonts"
-FONT_BOLD = FONT_DIR + r"\segoeuib.ttf"
-FONT_BLACK = FONT_DIR + r"\arialbd.ttf"
-FONT_REGULAR = FONT_DIR + r"\segoeui.ttf"
+FONT_BOLD = FONT_DIR + r"\segoeuib.ttf"    # "Happy" - sans bold redondeada
+FONT_REGULAR = FONT_DIR + r"\segoeui.ttf"  # subtitulo corto
+FONT_SCRIPT = FONT_DIR + r"\BRUSHSCI.TTF"  # "Birthday" / nombre - script tipo pincel
 FONT_EMOJI = FONT_DIR + r"\seguiemj.ttf"
 
-PALETTE = [
-    (255, 93, 162),   # pink
-    (142, 92, 255),   # purple
-    (255, 210, 63),   # yellow
-    (46, 196, 182),   # teal
-    (255, 159, 28),   # orange
-    (255, 255, 255),  # white
-]
+BLACK = (12, 12, 12)
+GOLD = (232, 169, 76)       # ~#E8A94C
+CREAM = (245, 238, 220)
+WHITE = (250, 248, 244)
 
 
-def lerp_color(c1, c2, t):
-    return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3))
+def lerp_pt(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def draw_gradient_background():
-    img = Image.new("RGB", (W, H), (0, 0, 0))
-    top = (74, 28, 140)      # #4a1c8c
-    mid = (142, 45, 226)     # #8e2de2
-    bottom = (255, 93, 162)  # #ff5da2
+def torn_strip_polygon(rnd, x_min, x_max, y0, y1, edge="left", n=9):
+    """Poligono irregular tipo 'papel rasgado', pegado a un borde del canvas."""
+    pts = []
+    if edge == "left":
+        pts.append((-20, y0))
+        for i in range(n + 1):
+            t = i / n
+            y = y0 + (y1 - y0) * t
+            x = x_min + rnd.uniform(0, x_max - x_min)
+            pts.append((x, y))
+        pts.append((-20, y1))
+    else:  # right
+        pts.append((W + 20, y0))
+        for i in range(n + 1):
+            t = i / n
+            y = y0 + (y1 - y0) * t
+            x = x_max - rnd.uniform(0, x_max - x_min)
+            pts.append((x, y))
+        pts.append((W + 20, y1))
+    return pts
 
-    px = img.load()
-    for y in range(H):
-        t = y / (H - 1)
-        # diagonal-ish feel by mixing y with a bit of x later via overlay
-        if t < 0.5:
-            c = lerp_color(top, mid, t / 0.5)
+
+def draw_torn_paper(draw, rnd):
+    """Tiras blancas irregulares tipo carton rasgado sobre el borde
+    izquierdo, mas un par de acentos en las esquinas."""
+    bands = [(-10, 150), (160, 320), (330, 470), (480, 640)]
+    for y0, y1 in bands:
+        draw.polygon(torn_strip_polygon(rnd, 0, 95, y0, y1, edge="left"), fill=WHITE)
+    # acento arriba a la izquierda
+    draw.polygon(torn_strip_polygon(rnd, 250, 520, -10, 22, edge="left", n=6), fill=WHITE)
+    # acento esquina inferior derecha
+    draw.polygon(torn_strip_polygon(rnd, 1120, 1200, 540, 640, edge="right", n=6), fill=WHITE)
+
+
+def draw_bunting(draw, start_x, end_x, y, count=6, flag_h=76):
+    """Banderines blanco/negro con puntos y rayas, colgando de un hilo."""
+    xs = [start_x + i * (end_x - start_x) / count for i in range(count + 1)]
+    draw.line([(xs[0], y), (xs[-1], y)], fill=WHITE, width=3)
+    for i in range(count):
+        x0, x1 = xs[i], xs[i + 1]
+        mid_top = ((x0 + x1) / 2, y)
+        a = (x0 + 4, y)
+        b = (x1 - 4, y)
+        c = (mid_top[0], y + flag_h)
+        if i % 2 == 0:
+            draw.polygon([a, b, c], fill=WHITE, outline=BLACK)
+            for t in (0.4, 0.68):
+                left = lerp_pt(a, c, t)
+                right = lerp_pt(b, c, t)
+                for frac in (0.35, 0.65):
+                    px, py = lerp_pt(left, right, frac)
+                    draw.ellipse([px - 4, py - 4, px + 4, py + 4], fill=BLACK)
         else:
-            c = lerp_color(mid, bottom, (t - 0.5) / 0.5)
-        for x in range(0, W, 1):
-            px[x, y] = c
-    return img
+            draw.polygon([a, b, c], fill=BLACK, outline=WHITE)
+            for t in (0.25, 0.5, 0.75):
+                left = lerp_pt(a, c, t)
+                right = lerp_pt(b, c, t)
+                draw.line([left, right], fill=WHITE, width=5)
 
 
-def draw_balloon(draw, cx, cy, w, h, color, string_color=(255, 255, 255)):
-    # Balloon body (ellipse)
+def draw_crown(draw, cx, cy, cw, ch, color=WHITE, width=5):
+    base_y = cy + ch * 0.35
+    left_x, right_x = cx - cw / 2, cx + cw / 2
+    bl = (left_x, base_y)
+    p1 = (left_x + cw * 0.12, cy - ch * 0.5)
+    v1 = (cx - cw * 0.18, cy - ch * 0.05)
+    p2 = (cx, cy - ch * 0.68)
+    v2 = (cx + cw * 0.18, cy - ch * 0.05)
+    p3 = (right_x - cw * 0.12, cy - ch * 0.5)
+    br = (right_x, base_y)
+    draw.line([bl, p1, v1, p2, v2, p3, br], fill=color, width=width, joint="curve")
+    draw.line([bl, br], fill=color, width=width)
+    for tip in (p1, p2, p3):
+        r = 7
+        draw.ellipse([tip[0] - r, tip[1] - r, tip[0] + r, tip[1] + r], outline=color, width=3)
+    # destellos ("brillo") tipo sketch alrededor de las puntas
+    sparkles = [
+        (p2[0], p2[1] - 32, 12), (p2[0] - 18, p2[1] - 22, 8), (p2[0] + 20, p2[1] - 22, 8),
+        (p1[0] - 20, p1[1] - 4, 9), (p3[0] + 20, p3[1] - 4, 9),
+    ]
+    for sx, sy, sl in sparkles:
+        draw.line([(sx - sl, sy), (sx + sl, sy)], fill=color, width=2)
+        draw.line([(sx, sy - sl), (sx, sy + sl)], fill=color, width=2)
+
+
+def draw_balloon_outline(draw, rnd, cx, cy, w, h, color=GOLD, width=5):
     bbox = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
-    draw.ellipse(bbox, fill=color)
-    # Highlight
-    hl_w, hl_h = w * 0.22, h * 0.16
-    draw.ellipse(
-        [cx - w * 0.22, cy - h * 0.28, cx - w * 0.22 + hl_w, cy - h * 0.28 + hl_h],
-        fill=tuple(min(255, c + 60) for c in color),
+    draw.ellipse(bbox, outline=color, width=width)
+    draw.arc(
+        [cx - w * 0.32, cy - h * 0.38, cx + w * 0.02, cy - h * 0.02],
+        start=200, end=320, fill=color, width=3,
     )
-    # Knot (small triangle)
-    knot_size = w * 0.08
+    knot = w * 0.07
     draw.polygon(
-        [
-            (cx - knot_size, cy + h / 2),
-            (cx + knot_size, cy + h / 2),
-            (cx, cy + h / 2 + knot_size * 1.4),
-        ],
+        [(cx - knot, cy + h / 2), (cx + knot, cy + h / 2), (cx, cy + h / 2 + knot * 1.5)],
         fill=color,
     )
-    # String
-    string_start = (cx, cy + h / 2 + knot_size * 1.4)
-    string_end = (cx + random.choice([-1, 1]) * 18, cy + h / 2 + 90)
-    ctrl = (cx + random.choice([-1, 1]) * 30, cy + h / 2 + 45)
-    steps = 20
-    points = []
+    start = (cx, cy + h / 2 + knot * 1.5)
+    end = (cx + rnd.choice([-1, 1]) * 24, cy + h / 2 + 140)
+    ctrl = (cx + rnd.choice([-1, 1]) * 40, cy + h / 2 + 70)
+    pts = []
+    for i in range(21):
+        t = i / 20
+        x = (1 - t) ** 2 * start[0] + 2 * (1 - t) * t * ctrl[0] + t ** 2 * end[0]
+        y = (1 - t) ** 2 * start[1] + 2 * (1 - t) * t * ctrl[1] + t ** 2 * end[1]
+        pts.append((x, y))
+    draw.line(pts, fill=color, width=3)
+
+
+def draw_spiral_arrow(draw, cx, cy, r0, r1, turns, color=GOLD, width=5):
+    pts = []
+    steps = 60
     for i in range(steps + 1):
         t = i / steps
-        x = (1 - t) ** 2 * string_start[0] + 2 * (1 - t) * t * ctrl[0] + t ** 2 * string_end[0]
-        y = (1 - t) ** 2 * string_start[1] + 2 * (1 - t) * t * ctrl[1] + t ** 2 * string_end[1]
-        points.append((x, y))
-    draw.line(points, fill=string_color, width=2)
+        angle = t * turns * 2 * math.pi - math.pi * 0.15
+        r = r0 + (r1 - r0) * t
+        x = cx + r * math.cos(angle)
+        y = cy + r * math.sin(angle)
+        pts.append((x, y))
+    draw.line(pts, fill=color, width=width, joint="curve")
+    (x1, y1), (x0, y0) = pts[-1], pts[-4]
+    ang = math.atan2(y1 - y0, x1 - x0)
+    al = 22
+    left = (x1 - al * math.cos(ang - math.pi / 7), y1 - al * math.sin(ang - math.pi / 7))
+    right = (x1 - al * math.cos(ang + math.pi / 7), y1 - al * math.sin(ang + math.pi / 7))
+    draw.polygon([pts[-1], left, right], fill=color)
 
 
-def draw_confetti_piece(draw, x, y, size, color, shape, angle):
-    if shape == "circle":
-        draw.ellipse([x - size / 2, y - size / 2, x + size / 2, y + size / 2], fill=color)
-    elif shape == "rect":
-        rect_img = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
-        rd = ImageDraw.Draw(rect_img)
-        rd.rectangle([size * 0.5, size * 0.75, size * 1.5, size * 1.25], fill=color)
-        rect_img = rect_img.rotate(angle, resample=Image.BICUBIC)
-        draw.bitmap  # placeholder no-op to keep draw referenced
-        return rect_img, (int(x - size), int(y - size))
-    elif shape == "triangle":
-        pts = [
-            (x, y - size / 2),
-            (x - size / 2, y + size / 2),
-            (x + size / 2, y + size / 2),
-        ]
-        draw.polygon(pts, fill=color)
-    return None
+def draw_sparkle(draw, x, y, size, color, width=2):
+    """Destello tipo 'sketch' (asterisco de 8 puntas) para rellenar espacios
+    vacios del fondo negro, en el mismo lenguaje visual que los brillos de
+    la corona."""
+    draw.line([(x - size, y), (x + size, y)], fill=color, width=width)
+    draw.line([(x, y - size), (x, y + size)], fill=color, width=width)
+    d = size * 0.6
+    draw.line([(x - d, y - d), (x + d, y + d)], fill=color, width=max(1, width - 1))
+    draw.line([(x - d, y + d), (x + d, y - d)], fill=color, width=max(1, width - 1))
 
 
-def draw_text_with_outline(base_img, xy, text, font, fill, outline_color, outline_width, anchor="mm", align="center"):
-    draw = ImageDraw.Draw(base_img)
-    x, y = xy
-    for dx in range(-outline_width, outline_width + 1):
-        for dy in range(-outline_width, outline_width + 1):
-            if dx == 0 and dy == 0:
-                continue
-            if dx * dx + dy * dy <= outline_width * outline_width + 1:
-                draw.text((x + dx, y + dy), text, font=font, fill=outline_color, anchor=anchor, align=align)
-    draw.text((x, y), text, font=font, fill=fill, anchor=anchor, align=align)
+def draw_brush_banner_with_name(base_img, cx, cy, name_h, name_text, angle_deg=-2.5):
+    """Franja tipo brochazo crema con el nombre en script dorado encima,
+    rotada levemente para dar look 'hecho a mano'."""
+    name_font = ImageFont.truetype(FONT_SCRIPT, int(name_h * 1.55))
+    probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    bbox = probe.textbbox((0, 0), name_text, font=name_font)
+    name_w = bbox[2] - bbox[0]
 
+    pad_x, pad_y = 60, 24
+    layer_w, layer_h = int(name_w + pad_x * 2), int(name_h + pad_y * 2)
+    layer = Image.new("RGBA", (layer_w, layer_h), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
 
-def draw_soft_shadow_text(base_img, xy, text, font, fill, anchor="mm", align="center", shadow_offset=(0, 6), shadow_blur=8, shadow_color=(0, 0, 0, 140)):
-    shadow_layer = Image.new("RGBA", base_img.size, (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow_layer)
-    sx, sy = xy[0] + shadow_offset[0], xy[1] + shadow_offset[1]
-    sd.text((sx, sy), text, font=font, fill=shadow_color, anchor=anchor, align=align)
-    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(shadow_blur))
-    base_img.alpha_composite(shadow_layer) if base_img.mode == "RGBA" else base_img.paste(
-        Image.alpha_composite(base_img.convert("RGBA"), shadow_layer).convert("RGB")
-    )
+    rnd = random.Random(3)
+    n_blobs = 6
+    for i in range(n_blobs):
+        t = i / (n_blobs - 1)
+        bx = 6 + t * (layer_w - 12)
+        by = layer_h / 2 + rnd.uniform(-5, 5)
+        bw = layer_w / (n_blobs - 1) * 1.5 + rnd.uniform(-6, 6)
+        bh = layer_h * rnd.uniform(0.84, 1.0)
+        ld.ellipse([bx - bw / 2, by - bh / 2, bx + bw / 2, by + bh / 2], fill=CREAM)
+
+    ld.text((layer_w / 2, layer_h / 2 - 2), name_text, font=name_font, fill=GOLD, anchor="mm", align="center")
+
+    layer = layer.rotate(angle_deg, resample=Image.BICUBIC, expand=True)
+    paste_x = int(cx - layer.width / 2)
+    paste_y = int(cy - layer.height / 2)
+    base_img.alpha_composite(layer, (paste_x, paste_y))
 
 
 def main():
-    img = draw_gradient_background().convert("RGBA")
+    rnd = random.Random(11)
+    img = Image.new("RGBA", (W, H), BLACK + (255,))
     draw = ImageDraw.Draw(img)
 
-    # --- Radial soft glow behind the center card area ---
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    gdraw = ImageDraw.Draw(glow)
-    gdraw.ellipse([W / 2 - 480, H / 2 - 260, W / 2 + 480, H / 2 + 260], fill=(255, 255, 255, 60))
-    glow = glow.filter(ImageFilter.GaussianBlur(60))
-    img = Image.alpha_composite(img, glow)
-    draw = ImageDraw.Draw(img)
+    draw_torn_paper(draw, rnd)
+    draw_bunting(draw, 800, 1185, 18, count=6, flag_h=76)
 
-    # --- Confetti scattered across the whole canvas ---
-    confetti_overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    co_draw = ImageDraw.Draw(confetti_overlay)
-    shapes = ["circle", "rect", "triangle"]
-    for _ in range(160):
-        x = random.randint(0, W)
-        y = random.randint(0, H)
-        size = random.randint(8, 22)
-        color = random.choice(PALETTE)
-        shape = random.choice(shapes)
-        angle = random.randint(0, 360)
-        result = draw_confetti_piece(co_draw, x, y, size, color + (230,), shape, angle)
-        if result is not None:
-            rect_img, pos = result
-            confetti_overlay.paste(rect_img, pos, rect_img)
-    img = Image.alpha_composite(img, confetti_overlay)
-    draw = ImageDraw.Draw(img)
+    # --- Titulo ---
+    happy_font = ImageFont.truetype(FONT_BOLD, 92)
+    draw.text((78, 118), "Happy", font=happy_font, fill=CREAM, anchor="lm", align="left")
 
-    # --- Balloons (background, slightly randomized, behind text) ---
-    balloon_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    b_draw = ImageDraw.Draw(balloon_layer)
-    balloon_positions = [
-        (110, 470, 130, 165, (255, 93, 162)),
-        (210, 380, 100, 130, (255, 210, 63)),
-        (1080, 470, 130, 165, (46, 196, 182)),
-        (985, 370, 100, 130, (142, 92, 255)),
-        (60, 200, 90, 115, (255, 159, 28)),
-        (1140, 210, 95, 120, (255, 93, 162)),
+    birthday_font = ImageFont.truetype(FONT_SCRIPT, 150)
+    draw.text((66, 265), "Birthday", font=birthday_font, fill=GOLD, anchor="lm", align="left")
+
+    # --- Corona (sketch, arriba a la derecha, debajo de los banderines) ---
+    draw_crown(draw, 970, 205, 150, 100, color=WHITE, width=5)
+
+    # --- Globo (contorno dorado, derecha) ---
+    draw_balloon_outline(draw, rnd, 1085, 345, 110, 150, color=GOLD, width=5)
+
+    # --- Flecha espiral (dorada, apunta hacia el nombre) ---
+    draw_spiral_arrow(draw, 235, 440, 8, 64, 2.0, color=GOLD, width=5)
+
+    # --- Destellos dispersos para no dejar vacio el centro del canvas ---
+    sparkles = [
+        (575, 150, 8, GOLD), (660, 340, 9, WHITE), (565, 430, 7, GOLD),
+        (735, 190, 8, WHITE), (650, 495, 7, GOLD), (790, 410, 8, WHITE),
+        (700, 90, 6, GOLD),
     ]
-    for cx, cy, w, h, color in balloon_positions:
-        draw_balloon(b_draw, cx, cy, w, h, color)
-    img = Image.alpha_composite(img, balloon_layer)
+    for sx, sy, ssize, scolor in sparkles:
+        draw_sparkle(draw, sx, sy, ssize, scolor)
+
+    # --- Nombre en franja tipo brochazo ---
+    draw_brush_banner_with_name(img, 335, 520, 58, "Amelia", angle_deg=-2.5)
     draw = ImageDraw.Draw(img)
 
-    # --- Semi-transparent card panel behind the text for contrast ---
-    card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    c_draw = ImageDraw.Draw(card_layer)
-    card_box = [150, 150, W - 150, H - 115]
-    c_draw.rounded_rectangle(card_box, radius=40, fill=(255, 255, 255, 235))
-    card_layer = card_layer.filter(ImageFilter.GaussianBlur(0))
-    img = Image.alpha_composite(img, card_layer)
-    draw = ImageDraw.Draw(img)
-
-    # --- Text content ---
-    emoji_font_lg = ImageFont.truetype(FONT_EMOJI, 46)
-    emoji_font_sm = ImageFont.truetype(FONT_EMOJI, 30)
-    title_font = ImageFont.truetype(FONT_BOLD, 76)
-    subtitle_font = ImageFont.truetype(FONT_REGULAR, 30)
-
-    center_x = W // 2
-
-    def draw_emoji_row(y, emojis, font, gap=18):
-        # emojis: list of single emoji strings. Measure each and center the row.
-        widths = []
-        for e in emojis:
-            bbox = draw.textbbox((0, 0), e, font=font, embedded_color=True)
-            widths.append(bbox[2] - bbox[0])
-        total_w = sum(widths) + gap * (len(emojis) - 1)
-        x = center_x - total_w / 2
-        for e, w in zip(emojis, widths):
-            draw.text((x, y), e, font=font, embedded_color=True, anchor="lm")
-            x += w + gap
-
-    draw_emoji_row(225, ["\U0001F389", "\U0001F382", "\U0001F381"], emoji_font_lg)
-
-    # Title in two lines, bold, with solid pink/purple color
-    draw.text((center_x, 305), "¡Feliz Cumpleaños,", font=title_font, fill=(74, 28, 140), anchor="mm", align="center")
-    draw.text((center_x, 390), "Amelia!", font=title_font, fill=(255, 93, 162), anchor="mm", align="center")
-
-    # Subtitle, two lines (frase larga con jerga argentina) + trailing emoji on line 2
-    subtitle_line1 = "Sumaste un año más de aguante."
-    subtitle_line2 = "Que lo festejes como se debe "
-    draw.text((center_x, 442), subtitle_line1, font=subtitle_font, fill=(90, 75, 115), anchor="mm", align="center")
-
-    text_bbox = draw.textbbox((0, 0), subtitle_line2, font=subtitle_font)
+    # --- Subtitulo corto (mismo texto de las meta tags og:description / twitter:description) ---
+    subtitle_font = ImageFont.truetype(FONT_REGULAR, 27)
+    emoji_font_sm = ImageFont.truetype(FONT_EMOJI, 27)
+    subtitle_text = "Sumaste un año más de aguante. Que lo festejes como se debe "
+    text_bbox = draw.textbbox((0, 0), subtitle_text, font=subtitle_font)
     text_w = text_bbox[2] - text_bbox[0]
     emoji_bbox = draw.textbbox((0, 0), "\U0001F942", font=emoji_font_sm, embedded_color=True)
     emoji_w = emoji_bbox[2] - emoji_bbox[0]
     total_w = text_w + emoji_w
-    start_x = center_x - total_w / 2
-    draw.text((start_x, 482), subtitle_line2, font=subtitle_font, fill=(90, 75, 115), anchor="lm", align="center")
-    draw.text((start_x + text_w, 482), "\U0001F942", font=emoji_font_sm, embedded_color=True, anchor="lm")
-
-    draw_emoji_row(550, ["\U0001F388", "\U0001F38A", "\U0001F388"], emoji_font_sm, gap=24)
+    start_x = W / 2 - total_w / 2
+    sub_y = 603
+    draw.text((start_x, sub_y), subtitle_text, font=subtitle_font, fill=CREAM, anchor="lm", align="center")
+    draw.text((start_x + text_w, sub_y), "\U0001F942", font=emoji_font_sm, embedded_color=True, anchor="lm")
 
     final_img = img.convert("RGB")
     out_path = r"C:\Users\Lucas Sarmiento\Desktop\cumple-amelia\og-image.png"
