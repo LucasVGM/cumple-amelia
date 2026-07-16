@@ -27,15 +27,19 @@
 <meta name="twitter:image" content="https://cumple-tarjeta.vercel.app/og-image.png">
 
 <meta name="description" content="¡Feliz Cumpleaños Amelia! Una página para celebrar su día especial.">
-<meta name="theme-color" content="#ff5da2">
+<meta name="theme-color" content="#0c0c0c">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap" rel="stylesheet">
 
 <style>
   :root {
-    --pink: #ff5da2;
-    --purple: #8e5cff;
-    --yellow: #ffd23f;
-    --teal: #2ec4b6;
-    --orange: #ff9f1c;
+    --black: #0c0c0c;
+    --gold: #e8a94c;
+    --gold-dark: #c98a2e;
+    --cream: #f5eedc;
+    --white: #faf8f4;
   }
 
   * {
@@ -51,13 +55,70 @@
 
   body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(160deg, #4a1c8c 0%, #8e2de2 45%, #ff5da2 100%);
+    background: var(--black);
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     padding: 24px;
+  }
+
+  /* ---------- Textura "papel rasgado" en los bordes ---------- */
+  .torn-edge {
+    position: fixed;
+    top: 0;
+    height: 100vh;
+    width: 90px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .torn-left {
+    left: 0;
+  }
+
+  .torn-right {
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  /* ---------- Garabatos decorativos (corona, globo, banderines) ---------- */
+  .doodle {
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  .doodle-bunting {
+    top: 0;
+    right: 0;
+    width: min(320px, 42vw);
+  }
+
+  .doodle-crown {
+    top: max(13%, 130px);
+    right: 6%;
+    width: min(140px, 15vw);
+  }
+
+  .doodle-balloon {
+    bottom: 8%;
+    right: 3%;
+    width: min(90px, 12vw);
+  }
+
+  .doodle-spiral {
+    bottom: 10%;
+    left: 3%;
+    width: min(80px, 10vw);
+  }
+
+  @media (max-width: 640px) {
+    .doodle-crown, .doodle-balloon, .doodle-spiral { display: none; }
+    .doodle-bunting { width: min(220px, 55vw); }
+    .torn-edge { width: 44px; }
   }
 
   /* ---------- Confetti (CSS + JS, sin dependencias) ---------- */
@@ -92,33 +153,30 @@
     50% { margin-left: 40px; }
   }
 
-  /* ---------- Globos flotantes decorativos ---------- */
-  .balloon {
+  /* ---------- Globos flotantes decorativos (SVG, contorno dorado) ---------- */
+  .balloon-float {
     position: fixed;
-    bottom: -20%;
-    font-size: 3rem;
+    bottom: -25%;
+    width: 46px;
     animation: float linear infinite;
     z-index: 1;
     pointer-events: none;
-    filter: drop-shadow(0 6px 6px rgba(0,0,0,0.25));
+    opacity: 0.85;
   }
 
   @keyframes float {
     0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(-130vh) translateX(30px) rotate(10deg); opacity: 0.9; }
+    100% { transform: translateY(-130vh) translateX(30px) rotate(8deg); opacity: 0.85; }
   }
 
-  /* ---------- Tarjeta principal ---------- */
+  /* ---------- Contenido principal ---------- */
   .card {
     position: relative;
     z-index: 2;
-    background: rgba(255, 255, 255, 0.97);
-    border-radius: 28px;
-    padding: 48px 32px;
     max-width: 480px;
     width: 100%;
     text-align: center;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    padding: 24px 12px;
     animation: pop 0.6s cubic-bezier(0.26, 1.4, 0.44, 1) both;
   }
 
@@ -139,25 +197,48 @@
   }
 
   h1 {
-    font-size: clamp(1.8rem, 6vw, 2.6rem);
-    background: linear-gradient(90deg, var(--pink), var(--purple), var(--orange));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    line-height: 1.2;
-    margin-bottom: 16px;
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+
+  h1 .feliz {
+    display: block;
+    font-size: clamp(1.9rem, 7vw, 2.8rem);
+    font-weight: 800;
+    color: var(--cream);
+  }
+
+  h1 .cumple {
+    display: block;
+    font-family: 'Alex Brush', 'Segoe Script', cursive;
+    font-weight: 400;
+    font-size: clamp(2.8rem, 11vw, 4.4rem);
+    color: var(--gold);
+    line-height: 1;
+    margin-top: -4px;
+  }
+
+  .name-banner {
+    display: inline-block;
+    background: var(--cream);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding: 6px 30px 10px;
+    transform: rotate(-2deg);
+    margin: 10px auto 22px;
+  }
+
+  .name-script {
+    font-family: 'Alex Brush', 'Segoe Script', cursive;
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
+    color: var(--gold-dark);
   }
 
   p.message {
     font-size: 1.05rem;
-    color: #4a3b63;
+    color: var(--cream);
+    opacity: 0.92;
     line-height: 1.6;
     margin-bottom: 24px;
-  }
-
-  .name {
-    font-weight: 800;
-    color: var(--pink);
   }
 
   .divider {
@@ -174,12 +255,12 @@
     padding: 14px 28px;
     border-radius: 999px;
     border: none;
-    background: linear-gradient(90deg, var(--pink), var(--purple));
-    color: #fff;
+    background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+    color: var(--black);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 10px 25px rgba(142, 92, 255, 0.45);
+    box-shadow: 0 10px 25px rgba(232, 169, 76, 0.35);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
 
@@ -190,30 +271,99 @@
   footer {
     margin-top: 22px;
     font-size: 0.8rem;
-    color: #9a8fb0;
+    color: rgba(245, 238, 220, 0.55);
   }
 
   @media (max-width: 420px) {
     .card {
-      padding: 36px 22px;
-      border-radius: 22px;
+      padding: 20px 10px;
     }
   }
 </style>
 </head>
 <body>
 
+  <!-- Papel rasgado (bordes izquierdo/derecho) -->
+  <svg class="torn-edge torn-left" viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">
+    <polygon fill="#f5eedc" points="-10,-10 22,35 6,95 28,140 8,205 30,265 10,320 32,385 9,445 29,505 7,565 31,625 11,685 27,740 9,790 -10,810"/>
+  </svg>
+  <svg class="torn-edge torn-right" viewBox="0 0 100 800" preserveAspectRatio="none" aria-hidden="true">
+    <polygon fill="#f5eedc" points="-10,20 20,60 4,130 26,180 6,250 28,310 9,375 30,430 8,495 27,555 6,615 29,670 10,730 25,780 -10,800"/>
+  </svg>
+
+  <!-- Banderines -->
+  <svg class="doodle doodle-bunting" viewBox="0 0 320 100" aria-hidden="true">
+    <line x1="10" y1="14" x2="310" y2="14" stroke="#f5eedc" stroke-width="2"/>
+    <polygon points="14,14 64,14 39,64" fill="#f5eedc"/>
+    <circle cx="30" cy="30" r="3" fill="#0c0c0c"/><circle cx="48" cy="30" r="3" fill="#0c0c0c"/>
+    <circle cx="34" cy="45" r="3" fill="#0c0c0c"/><circle cx="44" cy="45" r="3" fill="#0c0c0c"/>
+    <polygon points="68,14 118,14 93,64" fill="#0c0c0c" stroke="#f5eedc" stroke-width="1"/>
+    <line x1="78" y1="55" x2="95" y2="25" stroke="#f5eedc" stroke-width="4"/>
+    <line x1="86" y1="60" x2="103" y2="30" stroke="#f5eedc" stroke-width="4"/>
+    <polygon points="122,14 172,14 147,64" fill="#f5eedc"/>
+    <circle cx="138" cy="30" r="3" fill="#0c0c0c"/><circle cx="156" cy="30" r="3" fill="#0c0c0c"/>
+    <circle cx="142" cy="45" r="3" fill="#0c0c0c"/><circle cx="152" cy="45" r="3" fill="#0c0c0c"/>
+    <polygon points="176,14 226,14 201,64" fill="#0c0c0c" stroke="#f5eedc" stroke-width="1"/>
+    <line x1="186" y1="55" x2="203" y2="25" stroke="#f5eedc" stroke-width="4"/>
+    <line x1="194" y1="60" x2="211" y2="30" stroke="#f5eedc" stroke-width="4"/>
+    <polygon points="230,14 280,14 255,64" fill="#f5eedc"/>
+    <circle cx="246" cy="30" r="3" fill="#0c0c0c"/><circle cx="264" cy="30" r="3" fill="#0c0c0c"/>
+    <circle cx="250" cy="45" r="3" fill="#0c0c0c"/><circle cx="260" cy="45" r="3" fill="#0c0c0c"/>
+  </svg>
+
+  <!-- Corona sketch -->
+  <svg class="doodle doodle-crown" viewBox="0 0 150 110" aria-hidden="true">
+    <polyline points="15,70 33,25 48,58 75,15 102,58 117,25 135,70" fill="none" stroke="#f5eedc" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="15" y1="70" x2="135" y2="70" stroke="#f5eedc" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="33" cy="25" r="6" fill="none" stroke="#f5eedc" stroke-width="3"/>
+    <circle cx="75" cy="15" r="6" fill="none" stroke="#f5eedc" stroke-width="3"/>
+    <circle cx="117" cy="25" r="6" fill="none" stroke="#f5eedc" stroke-width="3"/>
+    <g stroke="#f5eedc" stroke-width="2" stroke-linecap="round">
+      <line x1="75" y1="-6" x2="75" y2="4"/>
+      <line x1="60" y1="0" x2="66" y2="6"/>
+      <line x1="90" y1="0" x2="84" y2="6"/>
+    </g>
+  </svg>
+
+  <!-- Globo contorno dorado -->
+  <svg class="doodle doodle-balloon" viewBox="0 0 90 220" aria-hidden="true">
+    <ellipse cx="45" cy="55" rx="40" ry="50" fill="none" stroke="#e8a94c" stroke-width="4"/>
+    <path d="M25,35 Q30,20 40,18" fill="none" stroke="#e8a94c" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="38,105 52,105 45,120" fill="#e8a94c"/>
+    <path d="M45,120 Q60,150 40,180 Q25,200 45,215" fill="none" stroke="#e8a94c" stroke-width="2"/>
+  </svg>
+
+  <!-- Flecha espiral -->
+  <svg class="doodle doodle-spiral" viewBox="0 0 90 90" aria-hidden="true">
+    <path d="M45,45 C45,25 20,25 20,45 C20,60 40,60 40,47 C40,38 30,38 30,45" fill="none" stroke="#e8a94c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M40,47 L58,60 M50,58 L58,60 L57,50" fill="none" stroke="#e8a94c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- Simbolo reutilizable para los globos flotantes animados -->
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="balloon-outline-sym" viewBox="0 0 90 220">
+      <ellipse cx="45" cy="55" rx="38" ry="48" fill="none" stroke="#e8a94c" stroke-width="6"/>
+      <path d="M25,35 Q30,20 40,18" fill="none" stroke="#e8a94c" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="38,103 52,103 45,118" fill="#e8a94c"/>
+      <path d="M45,118 Q58,145 42,170" fill="none" stroke="#e8a94c" stroke-width="4"/>
+    </symbol>
+  </svg>
+
   <div id="confetti-container"></div>
 
-  <div class="balloon" style="left: 8%; animation-duration: 14s; animation-delay: 0s;">🎈</div>
-  <div class="balloon" style="left: 22%; animation-duration: 18s; animation-delay: 2s;">🎈</div>
-  <div class="balloon" style="left: 68%; animation-duration: 16s; animation-delay: 1s;">🎈</div>
-  <div class="balloon" style="left: 82%; animation-duration: 20s; animation-delay: 3s;">🎈</div>
-  <div class="balloon" style="left: 45%; animation-duration: 15s; animation-delay: 4s;">🎈</div>
+  <svg class="balloon-float" style="left: 8%; animation-duration: 14s; animation-delay: 0s;" viewBox="0 0 90 220"><use href="#balloon-outline-sym"/></svg>
+  <svg class="balloon-float" style="left: 22%; animation-duration: 18s; animation-delay: 2s;" viewBox="0 0 90 220"><use href="#balloon-outline-sym"/></svg>
+  <svg class="balloon-float" style="left: 68%; animation-duration: 16s; animation-delay: 1s;" viewBox="0 0 90 220"><use href="#balloon-outline-sym"/></svg>
+  <svg class="balloon-float" style="left: 82%; animation-duration: 20s; animation-delay: 3s;" viewBox="0 0 90 220"><use href="#balloon-outline-sym"/></svg>
+  <svg class="balloon-float" style="left: 45%; animation-duration: 15s; animation-delay: 4s;" viewBox="0 0 90 220"><use href="#balloon-outline-sym"/></svg>
 
   <main class="card">
     <div class="emoji-row">🎉🎂🎁</div>
-    <h1>¡Feliz Cumpleaños,<br>Amelia!</h1>
+    <h1>
+      <span class="feliz">¡Feliz</span>
+      <span class="cumple">Cumpleaños,</span>
+    </h1>
+    <div class="name-banner"><span class="name-script">Amelia!</span></div>
     <p class="message">
       ¡Muy feliz cumpleaños! 🎉 Que tengas un día espectacular, rodeado de
       quienes más querés. Que se cumplan todos tus deseos y que este nuevo
@@ -229,7 +379,7 @@
     // ---------- Generador de confetti (vanilla JS, sin librerías) ----------
     (function () {
       const container = document.getElementById('confetti-container');
-      const colors = ['#ff5da2', '#8e5cff', '#ffd23f', '#2ec4b6', '#ff9f1c', '#ffffff'];
+      const colors = ['#e8a94c', '#c98a2e', '#f5eedc', '#faf8f4', '#8a6a35'];
       const totalPieces = 80;
 
       function createConfettiPiece() {
