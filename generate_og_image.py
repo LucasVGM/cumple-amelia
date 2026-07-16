@@ -178,6 +178,25 @@ def draw_sparkle(draw, x, y, size, color, width=2):
     draw.line([(x - d, y + d), (x + d, y - d)], fill=color, width=max(1, width - 1))
 
 
+def draw_confetti_dash(draw, x, y, length, angle_deg, color, width=3):
+    """Trocito de confetti dibujado a mano: una raya corta con angulo,
+    en el mismo lenguaje sketch que el resto de los garabatos."""
+    rad = math.radians(angle_deg)
+    dx, dy = length / 2 * math.cos(rad), length / 2 * math.sin(rad)
+    draw.line([(x - dx, y - dy), (x + dx, y + dy)], fill=color, width=width)
+
+
+def draw_star_outline(draw, cx, cy, r_outer, r_inner, color, width=3, points=5, rotation=-90):
+    """Estrella de 5 puntas, solo contorno, estilo sketch."""
+    pts = []
+    for i in range(points * 2):
+        angle = math.radians(rotation) + i * math.pi / points
+        r = r_outer if i % 2 == 0 else r_inner
+        pts.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+    pts.append(pts[0])
+    draw.line(pts, fill=color, width=width, joint="curve")
+
+
 def draw_brush_banner_with_name(base_img, cx, cy, name_h, name_text, angle_deg=-2.5):
     """Franja tipo brochazo crema con el nombre en script dorado encima,
     rotada levemente para dar look 'hecho a mano'."""
@@ -231,22 +250,37 @@ def main():
     draw_balloon_outline(draw, rnd, 1085, 345, 110, 150, color=GOLD, width=5)
 
     # --- Flecha espiral (dorada, apunta hacia el nombre) ---
-    draw_spiral_arrow(draw, 235, 440, 8, 64, 2.0, color=GOLD, width=5)
+    draw_spiral_arrow(draw, 235, 415, 8, 64, 2.0, color=GOLD, width=5)
 
-    # --- Destellos dispersos para no dejar vacio el centro del canvas ---
-    sparkles = [
-        (575, 150, 8, GOLD), (660, 340, 9, WHITE), (565, 430, 7, GOLD),
-        (735, 190, 8, WHITE), (650, 495, 7, GOLD), (790, 410, 8, WHITE),
-        (700, 90, 6, GOLD),
-    ]
-    for sx, sy, ssize, scolor in sparkles:
-        draw_sparkle(draw, sx, sy, ssize, scolor)
+    # --- Destellos dispersos + confetti a mano + estrella, para no dejar
+    # vacio el centro-derecha del canvas entre el titulo y la corona/globo ---
+    sparkle_rnd = random.Random(23)
+    sparkle_region = (520, 830, 70, 500)
+    for _ in range(18):
+        sx = sparkle_rnd.uniform(sparkle_region[0], sparkle_region[1])
+        sy = sparkle_rnd.uniform(sparkle_region[2], sparkle_region[3])
+        ssize = sparkle_rnd.uniform(5, 13)
+        scolor = sparkle_rnd.choice([GOLD, WHITE])
+        draw_sparkle(draw, sx, sy, ssize, scolor, width=2)
+
+    for _ in range(7):
+        dx = sparkle_rnd.uniform(sparkle_region[0], sparkle_region[1])
+        dy = sparkle_rnd.uniform(sparkle_region[2], sparkle_region[3])
+        dlen = sparkle_rnd.uniform(14, 26)
+        dang = sparkle_rnd.uniform(0, 180)
+        dcolor = sparkle_rnd.choice([GOLD, WHITE])
+        draw_confetti_dash(draw, dx, dy, dlen, dang, dcolor, width=3)
+
+    draw_star_outline(draw, 660, 260, 24, 10, GOLD, width=3)
 
     # --- Nombre en franja tipo brochazo ---
-    draw_brush_banner_with_name(img, 335, 520, 58, "Amelia", angle_deg=-2.5)
+    draw_brush_banner_with_name(img, 335, 490, 58, "Amelia", angle_deg=-2.5)
     draw = ImageDraw.Draw(img)
 
     # --- Subtitulo corto (mismo texto de las meta tags og:description / twitter:description) ---
+    # Subido respecto a la version anterior + margen inferior real para que
+    # no quede pegado al borde (algunos clientes de WhatsApp recortan el
+    # borde de las imagenes de preview segun el aspect ratio que reciben).
     subtitle_font = ImageFont.truetype(FONT_REGULAR, 27)
     emoji_font_sm = ImageFont.truetype(FONT_EMOJI, 27)
     subtitle_text = "Sumaste un año más de aguante. Que lo festejes como se debe "
@@ -256,7 +290,7 @@ def main():
     emoji_w = emoji_bbox[2] - emoji_bbox[0]
     total_w = text_w + emoji_w
     start_x = W / 2 - total_w / 2
-    sub_y = 603
+    sub_y = 572
     draw.text((start_x, sub_y), subtitle_text, font=subtitle_font, fill=CREAM, anchor="lm", align="center")
     draw.text((start_x + text_w, sub_y), "\U0001F942", font=emoji_font_sm, embedded_color=True, anchor="lm")
 
